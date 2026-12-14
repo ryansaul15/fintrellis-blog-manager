@@ -38,6 +38,7 @@ Post
   author      string      required, 2–80 chars   (becomes a User relation in v6)
   createdAt   timestamp   set by DB
   updatedAt   timestamp   set by DB on every update
+  version     integer     starts at 1 and increments on each update
 ```
 
 Why UUIDs: they don't reveal how many posts exist and can't be guessed in sequence.
@@ -48,10 +49,10 @@ Base URL: `/api`. JSON in, JSON out.
 
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
-| GET | `/posts?page=1&pageSize=10` | – | 200 `{ data: Post[], meta: { page, pageSize, total } }` | 400 bad query |
+| GET | `/posts?page=1&pageSize=10` (optional `q` and `sort`) | – | 200 `{ data: Post[], meta: { page, pageSize, total } }` | 400 bad query |
 | GET | `/posts/:id` | – | 200 `Post` | 404 |
 | POST | `/posts` | `{ title, content, author }` | 201 `Post` + `Location` header | 400 |
-| PUT | `/posts/:id` | `{ title, content, author }` | 200 `Post` | 400, 404 |
+| PUT | `/posts/:id` | `{ title, content, author, version }` | 200 `Post` | 400, 404, 409 stale version |
 | DELETE | `/posts/:id` | – | 204 (empty) | 404 |
 | GET | `/health` | – | 200 `{ status: "ok" }` | – |
 
